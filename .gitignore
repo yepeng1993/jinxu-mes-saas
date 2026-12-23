@@ -1,0 +1,51 @@
+# macOS
+.DS_Store
+
+# 依赖与构建产物
+node_modules/
+frontend/dist/
+backend/target/
+
+# 本地环境与密钥
+.env.local
+.env.*.local
+*.local
+
+# IDE / 编辑器
+.idea/
+*.iml
+
+# 调试产物与日志
+.screenshots/
+logs/
+*.log
+
+# PlatformIO 构建产物
+.pio/
+esp32-car/.pio/
+.venv-pio/
+
+# 本仓库不包含的其他项目 / 个人文件
+esp32-car/
+*.xlsx
+build_ledger.py
+build_simple.py
+
+# 软著申报材料（未拿证前不公开，含源代码 PDF / 说明书 / 截图）
+backend/软著申报材料/
+
+# 本地包管理器缓存
+.pnpm-store/
+
+# IDE / 本地工作区数据
+.trae/
+.trae-html-share-packages/
+.vscode/
+
+# 仓库根目录下与 MES 无关的其他项目（不纳入本仓库）
+grill/
+kart_design/
+lishui-3d-sandbox/
+muse_prompt_check/
+tank400/
+.build/

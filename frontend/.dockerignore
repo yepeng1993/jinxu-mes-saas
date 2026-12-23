@@ -1,0 +1,10 @@
+# 构建上下文排除项（避免把宿主机 node_modules/dist 塞进镜像）
+node_modules
+dist
+.git
+.gitignore
+.env.local
+.vscode
+.idea
+*.log
+.DS_Store

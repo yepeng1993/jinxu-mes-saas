@@ -1,0 +1,13 @@
+# ============================================================================
+# 生产环境（prod）覆盖配置：激活方式 SPRING_PROFILES_ACTIVE=prod
+# ============================================================================
+
+# ============ MyBatis Plus：关闭 SQL 打印 ============
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+
+# ============ 日志：业务包 info ============
+logging:
+  level:
+    com.jinxu.mes: info

@@ -1,0 +1,190 @@
+# ============================================================================
+# 金序 MES 主配置
+# ============================================================================
+
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: jinxu-mes
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: ${DB_DRIVER:org.postgresql.Driver}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/jinxumes?stringtype=unspecified}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASS:postgres}
+    druid:
+      initial-size: 5
+      min-idle: 10
+      max-active: 50
+      max-wait: 60000
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      validation-query: SELECT 1
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASS:}
+      database: 0
+      timeout: 5000ms
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 4
+
+# ============ MyBatis Plus ============
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.jinxu.mes.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+  global-config:
+    db-config:
+      id-type: auto
+      table-underline: true
+      logic-delete-field: isDeleted
+      logic-delete-value: true
+      logic-not-delete-value: false
+
+# ============ 金序 MES 自定义配置 ============
+jinxu:
+  mes:
+    # SaaS 模式开关（环境变量优先）
+    # true  = 云上 SaaS，开启租户自助、计费、到期冻结
+    # false = 私有化离线包，单租户，关闭自助开通
+    saas-mode: ${SAAS_MODE:false}
+    # 默认行业包
+    default-industry-package: ${DEFAULT_PACKAGE:METAL_SHEET}
+    # 工序防错联锁（前道未完工不允许后道开工）
+    interlock:
+      # 总开关：false 时不校验前道工序
+      enabled: ${INTERLOCK_ENABLED:true}
+      # 允许强制开工（越过联锁）的用户角色类型，对应 t_user.role_type
+      force-start-roles: ${INTERLOCK_FORCE_ROLES:ADMIN,BOSS}
+    # 计件工资
+    piecework:
+      # 报工自动计件总开关
+      auto-enabled: ${PIECEWORK_AUTO_ENABLED:true}
+    # 文件上传
+    upload:
+      path: ${UPLOAD_PATH:/tmp/jinxumes/uploads}
+      max-size: 104857600   # 100MB
+    # 防攻击 / 反爬 / 限流（阈值均可调；enabled=false 可整体关闭）
+    rate-limit:
+      enabled: ${RATE_LIMIT_ENABLED:true}
+      # 单 IP 每分钟最大请求数（普通接口）
+      global-per-minute: ${RATE_LIMIT_GLOBAL_PER_MINUTE:300}
+      # 单 IP 每分钟最大登录请求数
+      login-per-minute: ${RATE_LIMIT_LOGIN_PER_MINUTE:10}
+      # 登录连续失败次数阈值（达到即锁定）
+      login-fail-threshold: ${RATE_LIMIT_LOGIN_FAIL_THRESHOLD:5}
+      # 登录锁定时长（分钟）
+      login-lock-minutes: ${RATE_LIMIT_LOGIN_LOCK_MINUTES:15}
+      # 自定义请求头校验（反爬轻量层）：前端统一携带，缺失/不符即拒绝
+      client-header-check: ${RATE_LIMIT_CLIENT_HEADER_CHECK:true}
+      client-header-name: ${RATE_LIMIT_CLIENT_HEADER_NAME:X-Client}
+      client-header-value: ${RATE_LIMIT_CLIENT_HEADER_VALUE:web}
+    # 站内消息通知中心
+    notify:
+      # 总开关：false 时所有投递静默跳过（不抛异常、不打 error）
+      enabled: ${NOTIFY_ENABLED:true}
+      # 业务动态（BUSINESS）是否计入铃铛角标；默认不计入，避免角标变成流水计数器
+      business-count-in-badge: ${NOTIFY_BUSINESS_COUNT_IN_BADGE:false}
+      # 交期临近时允许的最大完工进度（低于该值触发预警）
+      overdue-ratio: ${NOTIFY_OVERDUE_RATIO:0.7}
+      # 模具冲次预警比例（累计冲次 ≥ 上限 × 该值即预警）
+      mold-stroke-ratio: ${NOTIFY_MOLD_STROKE_RATIO:0.95}
+      # 不良率阈值（单工单不良率超过该值即预警）
+      defect-rate-threshold: ${NOTIFY_DEFECT_RATE_THRESHOLD:0.05}
+      # 余料闲置天数（超过该天数未处置即提醒）
+      remnant-idle-days: ${NOTIFY_REMNANT_IDLE_DAYS:30}
+      # 已读消息保留天数，超过后由归档任务逻辑删除
+      keep-read-days: ${NOTIFY_KEEP_READ_DAYS:90}
+    # ============ 能力插件（Agent）============
+    # Java 本地实现由 @AgentComponent 自动扫描注册，无需在此重复配置。
+    # 以下用于接入外部实现（云函数 / HTTP 微服务 / LLM / Mock）。
+    #
+    # 阿里云函数计算 FC（异步「提交 + 轮询」模式）：
+    #   1) endpoint      = 提交入口绝对 URL（POST，body: {payload, traceId, tenantId?}）
+    #                      响应含 taskId 即进入轮询；不含 taskId 视为同步结果直接映射
+    #   2) config.resultPath = 结果查询的「绝对 URL 模板」，必须含 {taskId} 占位
+    #   3) 轮询响应体：{status: SUCCESS|FAIL|其它, payload: {...}, warnings: []}
+    #   4) 与 Java 本地实现同名 provider=local，priority 更大者优先，故云实现给 10
+    #   5) 默认 enabled=false：未部署云函数时仍走本地实现，配好 URL 与开关即切换，
+    #      业务代码零改动（CloudAgent 只做协议封装）
+    #
+    # ⚠ 阿里云 FC 注意：函数实例可能被回收/多实例并存，handler 内进程态 _TASKS
+    #   仅适合演示与单实例；生产请把任务状态落到 OSS/Tablestore/Redis。
+    agents:
+      list:
+        - capability: material.budget
+          provider: cloud
+          endpoint: ${FC_MATERIAL_BUDGET_SUBMIT_URL:}
+          protocol: json
+          auth: bearer
+          auth-config:
+            token: ${FC_MATERIAL_BUDGET_TOKEN:}
+          config:
+            # 阿里云 FC HTTP 触发路径示例：/result/{taskId}
+            # 若使用自定义域名 + 路径触发，请填完整地址，如
+            # https://xxx.cn-hangzhou.fcapp.run/result/{taskId}
+            resultPath: ${FC_MATERIAL_BUDGET_RESULT_URL:}
+            pollIntervalMs: 1000
+            maxPollMs: 60000
+            timeoutMs: 30000
+          priority: 10
+          enabled: ${FC_MATERIAL_BUDGET_ENABLED:false}
+        # 几何套料排版（Shapely 真实轮廓排样）。未启用时走本地矩形装箱兜底，
+        # 全链路保持可用；启用后利用率/张数来自真实排版，material.budget 自动消费。
+        - capability: nesting.layout
+          provider: cloud
+          endpoint: ${FC_NESTING_LAYOUT_SUBMIT_URL:}
+          protocol: json
+          auth: bearer
+          auth-config:
+            token: ${FC_NESTING_LAYOUT_TOKEN:}
+          config:
+            resultPath: ${FC_NESTING_LAYOUT_RESULT_URL:}
+            pollIntervalMs: 1000
+            # 排样耗时随零件数增长，轮询上限放宽到 2 分钟
+            maxPollMs: 120000
+            timeoutMs: 30000
+          priority: 10
+          enabled: ${FC_NESTING_LAYOUT_ENABLED:false}
+
+# ============ Sa-Token ============
+sa-token:
+  token-name: Authorization
+  timeout: 86400          # 24h
+  active-timeout: -1
+  is-concurrent: true
+  is-share: true
+  token-style: uuid
+  is-log: false
+
+# ============ OpenAPI / Swagger UI（springdoc，已替代不兼容 Spring Boot 3.4 的 knife4j） ============
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+
+# ============ Logging（环境差异化级别见 application-dev/prod.yml） ============
+logging:
+  level:
+    org.springframework: info
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

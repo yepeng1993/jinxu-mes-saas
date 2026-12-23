@@ -1,0 +1,9 @@
+# 构建上下文排除项（避免把本机构建产物塞进镜像）
+target
+.git
+.gitignore
+.vscode
+.idea
+*.iml
+*.log
+.DS_Store

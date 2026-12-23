@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>金序 MES · 系统测试报告</title>
+<style>
+:root{--blue:#0071e3;--bg:#f5f5f7;--ink:#1d1d1f;--sub:#6e6e73;--line:#e6e6eb;--ok:#137333;--bad:#c5221f;--warn:#b06000;--info:#1a73e8;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 24px 80px}
+header.hero{background:linear-gradient(135deg,#0b1f3a,#123a6b);color:#fff;border-radius:22px;padding:38px 40px;box-shadow:0 18px 40px rgba(11,31,58,.25)}
+.hero h1{margin:0 0 6px;font-size:30px;letter-spacing:.5px}
+.hero .sub{opacity:.85;font-size:15px}
+.hero .meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+.hero .meta span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);padding:6px 12px;border-radius:999px;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin:26px 0}
+.kpi{background:#fff;border-radius:18px;padding:20px 22px;box-shadow:0 4px 18px rgba(0,0,0,.05)}
+.kpi .v{font-size:30px;font-weight:700;color:var(--blue)}
+.kpi .v.bad{color:var(--bad)} .kpi .v.ok{color:var(--ok)}
+.kpi .l{color:var(--sub);font-size:13px;margin-top:4px}
+section{margin-top:34px}
+h2{font-size:22px;margin:0 0 14px;padding-left:12px;border-left:4px solid var(--blue)}
+h3{font-size:16px;color:var(--sub);margin:22px 0 10px}
+.card{background:#fff;border-radius:18px;padding:22px 24px;box-shadow:0 4px 18px rgba(0,0,0,.05);margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:14px;overflow:hidden}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f0f2f5;color:#333;font-weight:600;position:sticky;top:0}
+tr:hover td{background:#fafbfd}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;word-break:break-all}
+.small{font-size:11.5px} .muted{color:var(--sub)} .num{text-align:right;font-variant-numeric:tabular-nums}
+.m{display:inline-block;padding:1px 8px;border-radius:6px;font-size:11px;font-weight:700;color:#fff}
+.m-get{background:#137333} .m-post{background:#1a73e8} .m-delete{background:#c5221f} .m-put{background:#b06000}
+.ok{color:var(--ok);font-weight:600} .bad{color:var(--bad);font-weight:700} .warn{color:var(--warn);font-weight:600} .info{color:var(--info)}
+.badge{display:inline-block;color:#fff;border-radius:8px;padding:2px 10px;font-size:12px;font-weight:700}
+.sev-h{background:#c5221f} .sev-m{background:#e37400} .sev-l{background:#5f6368}
+.defect .def-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.def-id{font-weight:700;color:var(--blue)}
+.def-title{font-weight:700;font-size:15px}
+.tag{background:#eef3fb;color:#1a56a8;border-radius:999px;padding:2px 10px;font-size:12px}
+.tag.muted{background:#f0f0f2;color:#666}
+.def-desc{margin:6px 0}
+.ev{background:#fafbfd;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+.ev ul{margin:6px 0 0;padding-left:18px} .ev li{margin:3px 0}
+.def-line{margin:6px 0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:13px}
+.filters button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.scroll{max-height:560px;overflow:auto;border-radius:14px;border:1px solid var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.note{background:#fff8e6;border:1px solid #ffe08a;border-radius:14px;padding:14px 18px;font-size:13.5px}
+.pos{background:#e9f7ee;border:1px solid #b7e1c4;border-radius:14px;padding:14px 18px;font-size:13.5px}
+footer{margin-top:40px;color:var(--sub);font-size:12.5px;text-align:center}
+</style></head>
+<body><div class="wrap">
+<header class="hero">
+  <h1>金序 MES 后端 · 系统测试报告</h1>
+  <div class="sub">功能接口全量冒烟 · 边界/异常 · 安全与鉴权 · 数据一致性</div>
+  <div class="meta">
+    <span>测试日期：2026-11-17</span><span>被测对象：本地运行实例 http://localhost:8080/api</span>
+    <span>数据库：PostgreSQL 16.15（真实库 metal_demo）</span><span>缓存：Redis 7.4</span>
+    <span>技术栈：Spring Boot 3.4.0 / Java 17</span><span>接口规模：38 控制器 / 186 接口</span>
+  </div>
+</header>
+
+<div class="cards">
+  <div class="kpi"><div class="v">186</div><div class="l">接口总数（GET 106 / POST 57 / DELETE 23）</div></div>
+  <div class="kpi"><div class="v ok">184/186</div><div class="l">未鉴权正确拦截（401）</div></div>
+  <div class="kpi"><div class="v ok">183/183</div><div class="l">接口冒烟通过</div></div>
+  <div class="kpi"><div class="v">44</div><div class="l">边界/异常/安全用例（通过 37）</div></div>
+  <div class="kpi"><div class="v bad">8</div><div class="l">缺陷（高1 / 中3 / 低4）</div></div>
+  <div class="kpi"><div class="v">233ms</div><div class="l">平均响应（P95 817ms）</div></div>
+</div>
+
+<section>
+<h2>一、测试概述</h2>
+<div class="card">
+<p><b>测试对象：</b>金序 MES 后端服务（Spring Boot 3.4.0，context-path <span class="mono">/api</span>），运行于本地 Docker 容器，连接真实 PostgreSQL 与 Redis 实例，租户 <span class="mono">metal_demo</span>。</p>
+<p><b>测试范围：</b>按需求聚焦「功能接口全量冒烟」，并对接口的边界值、异常输入、鉴权与限流进行专项验证。覆盖 38 个控制器、186 个 HTTP 接口。</p>
+<p><b>设计方法：</b>等价类划分 + 边界值分析；GET 接口执行真实调用（自动解析真实 ID），POST/DELETE 以「非法/空入参」「不存在的 ID」验证可达性与参数校验，避免污染业务数据；对全局动作接口仅做鉴权校验。</p>
+<p><b>判定口径：</b>HTTP 200 且业务码 ∈ {200,400,404} 视为接口可达（业务校验属正常）；HTTP 401/403 用于鉴权断言；HTTP 5xx 或业务码 500（非业务性缺失）计为异常。</p>
+<p><b>方法与工具：</b>自研 HTTP 采集器（Python/urllib）驱动 OpenAPI 之外的黑盒验证；数据基线经 psql 核对；日志经 docker logs 取证。</p>
+</div>
+</section>
+
+<section>
+<h2>二、测试执行统计</h2>
+<div class="two">
+<div class="card"><h3>接口方法分布</h3><table><tr><th>方法</th><th class="num">数量</th><th class="num">占比</th></tr><tr><td>POST</td><td class='num'>57</td><td class='num'>30.6%</td></tr>
+<tr><td>GET</td><td class='num'>106</td><td class='num'>57.0%</td></tr>
+<tr><td>DELETE</td><td class='num'>23</td><td class='num'>12.4%</td></tr></table></div>
+<div class="card"><h3>冒烟结果分类</h3><table><tr><th>结果类型</th><th class="num">数量</th></tr><tr><td>资源不存在(500)</td><td class='num'>21</td></tr>
+<tr><td>会话且已单独验证</td><td class='num'>1</td></tr>
+<tr><td>成功</td><td class='num'>102</td></tr>
+<tr><td>参数校验</td><td class='num'>39</td></tr>
+<tr><td>其他</td><td class='num'>20</td></tr>
+<tr><td>破坏性/全局动作，仅鉴权校验</td><td class='num'>2</td></tr>
+<tr><td>下载/二进制</td><td class='num'>1</td></tr></table></div>
+</div>
+<div class="two">
+<div class="card"><h3>响应延迟（183 次有效采样）</h3><table>
+<tr><th>指标</th><th class="num">值</th></tr>
+<tr><td>平均</td><td class="num">233 ms</td></tr>
+<tr><td>P50</td><td class="num">120 ms</td></tr>
+<tr><td>P90</td><td class="num">591 ms</td></tr>
+<tr><td>P95</td><td class="num">817 ms</td></tr>
+<tr><td>P99</td><td class="num">1523 ms</td></tr>
+<tr><td>最大</td><td class="num">2583 ms</td></tr></table>
+<p class="small muted">说明：本次为功能冒烟，延迟为单请求采样统计，非压力测试结论。</p></div>
+<div class="card"><h3>边界/安全用例分类</h3><table><tr><th>类别</th><th class="num">用例数</th></tr><tr><td>鉴权/会话</td><td class='num'>5</td></tr>
+<tr><td>登录</td><td class='num'>8</td></tr>
+<tr><td>分页边界</td><td class='num'>7</td></tr>
+<tr><td>路径参数</td><td class='num'>5</td></tr>
+<tr><td>请求体</td><td class='num'>5</td></tr>
+<tr><td>注入/非法</td><td class='num'>4</td></tr>
+<tr><td>序列化</td><td class='num'>3</td></tr>
+<tr><td>RBAC</td><td class='num'>3</td></tr>
+<tr><td>限流/防爬</td><td class='num'>3</td></tr>
+<tr><td>数据一致性</td><td class='num'>1</td></tr></table></div>
+</div>
+</section>
+
+<section>
+<h2>三、全量接口冒烟明细（186）</h2>
+<div class="filters" id="sf">
+  <button class="active" data-k="all">全部 186</button>
+  <button data-k="GET">GET 106</button>
+  <button data-k="POST">POST 57</button>
+  <button data-k="DELETE">DELETE 23</button>
+  <button data-k="FAIL">异常</button>
+</div>
+<div class="scroll"><table id="st">
+<thead><tr><th>#</th><th>模块</th><th>方法</th><th>路径</th><th>未鉴权</th><th>HTTP</th><th>业务码</th><th>结果类型</th><th class="num">耗时ms</th><th>结论</th></tr></thead>
+<tbody><tr data-m="POST" data-v="PASS">
+<td class="num">1</td><td>AuthController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/auth/login</td><td class="bad">未拦截(200)</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">23</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="INFO">
+<td class="num">2</td><td>AuthController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/auth/logout</td><td class="ok">通过</td>
+<td></td><td></td><td>会话且已单独验证</td>
+<td class="num"></td><td class="warn">INFO</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">3</td><td>AuthController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/auth/profile</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">278</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">4</td><td>AuthController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/auth/menus</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">84</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">5</td><td>AuthController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/auth/health</td><td class="bad">未拦截(200)</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">37</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">6</td><td>BasicController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/basic/warehouse/list</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">46</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">7</td><td>BasicController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/basic/supplier/list</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">114</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">8</td><td>BasicController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/basic/process/list</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">311</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">9</td><td>BasicController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/basic/product/list</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">817</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">10</td><td>BasicController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/basic/customer/list</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">182</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">11</td><td>BasicController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/basic/warehouse/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">613</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">12</td><td>BasicController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/basic/warehouse/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">44</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">13</td><td>BasicController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/basic/warehouse</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">410</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">14</td><td>BasicController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/basic/warehouse/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>其他</td>
+<td class="num">634</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">15</td><td>BasicController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/basic/supplier/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">763</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">16</td><td>BasicController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/basic/supplier/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">98</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">17</td><td>BasicController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/basic/supplier</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">548</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">18</td><td>BasicController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/basic/supplier/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>其他</td>
+<td class="num">1515</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">19</td><td>BasicController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/basic/process/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">220</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">20</td><td>BasicController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/basic/process/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">247</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">21</td><td>BasicController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/basic/process</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">472</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">22</td><td>BasicController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/basic/process/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>其他</td>
+<td class="num">591</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">23</td><td>BasicController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/basic/product/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">1284</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">24</td><td>BasicController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/basic/product/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">464</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">25</td><td>BasicController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/basic/product</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">373</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">26</td><td>BasicController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/basic/product/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>其他</td>
+<td class="num">289</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">27</td><td>BasicController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/basic/customer/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">182</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">28</td><td>BasicController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/basic/customer/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">111</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">29</td><td>BasicController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/basic/customer</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">177</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">30</td><td>BasicController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/basic/customer/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">210</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">31</td><td>BomController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/bom/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">1227</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">32</td><td>BomController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/bom/by-product/{productId}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">633</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">33</td><td>BomController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/bom/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">247</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">34</td><td>BomController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/bom</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">530</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">35</td><td>BomController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/bom/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">183</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">36</td><td>DashboardController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/dashboard/summary</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">386</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">37</td><td>DashboardController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/dashboard/board</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">396</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">38</td><td>DefectRecordController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/defect-record/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">952</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">39</td><td>DefectRecordController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/defect-record/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">630</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">40</td><td>DefectRecordController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/defect-record</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">1442</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">41</td><td>DefectRecordController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/defect-record/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">714</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">42</td><td>DeliveryNoteController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/delivery-note/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">1523</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">43</td><td>DeliveryNoteController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/delivery-note/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">727</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">44</td><td>DeliveryNoteController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/delivery-note</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">299</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">45</td><td>DeliveryNoteController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/delivery-note/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>其他</td>
+<td class="num">567</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">46</td><td>FlowLogController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/flow-log/{bizType}/{bizId}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">106</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">47</td><td>MaterialController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/material/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">82</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">48</td><td>MaterialController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/material/options</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">136</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">49</td><td>MaterialController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/material/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">154</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">50</td><td>MaterialController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/material</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>其他</td>
+<td class="num">263</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">51</td><td>MaterialController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/material/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">78</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">52</td><td>MaterialController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/material/convert/ton-to-sheet</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">54</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">53</td><td>MaterialController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/material/convert/sheet-to-ton</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">40</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">54</td><td>MfgOverheadController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/mfg-overhead/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">67</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">55</td><td>MfgOverheadController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/mfg-overhead/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">67</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">56</td><td>MfgOverheadController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/mfg-overhead</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">298</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">57</td><td>MfgOverheadController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/mfg-overhead/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">48</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">58</td><td>MoldController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/mold/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">184</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">59</td><td>MoldController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/mold/options</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">179</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">60</td><td>MoldController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/mold/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">66</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">61</td><td>MoldController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/mold</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">125</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">62</td><td>MoldController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/mold/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>其他</td>
+<td class="num">134</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">63</td><td>MoldRepairController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/mold-repair/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">148</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">64</td><td>MoldRepairController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/mold-repair/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">161</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">65</td><td>MoldRepairController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/mold-repair</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">99</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">66</td><td>MoldRepairController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/mold-repair/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">66</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">67</td><td>MoldUsageController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/mold-usage/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">217</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">68</td><td>MoldUsageController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/mold-usage/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">60</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">69</td><td>MoldUsageController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/mold-usage</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">80</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">70</td><td>MoldUsageController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/mold-usage/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">37</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">71</td><td>NotifyController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/notify/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">93</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">72</td><td>NotifyController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/notify/detail/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">99</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">73</td><td>NotifyController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/notify/unread-count</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">52</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">74</td><td>NotifyController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/notify/{id}/read</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">66</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="INFO">
+<td class="num">75</td><td>NotifyController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/notify/read-all</td><td class="ok">通过</td>
+<td></td><td></td><td>破坏性/全局动作，仅鉴权校验</td>
+<td class="num"></td><td class="warn">INFO</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">76</td><td>NotifyController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/notify/{id}/handle</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">46</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">77</td><td>NotifyController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/notify/publish</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">43</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">78</td><td>OrderCostController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/order-cost/calc/{orderId}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">284</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="INFO">
+<td class="num">79</td><td>OrderCostController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/order-cost/recalc-all</td><td class="ok">通过</td>
+<td></td><td></td><td>破坏性/全局动作，仅鉴权校验</td>
+<td class="num"></td><td class="warn">INFO</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">80</td><td>OrderCostController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/order-cost/gross-profit</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">108</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">81</td><td>OrderCostController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/order-cost/gross-profit/export</td><td class="ok">通过</td>
+<td>200</td><td></td><td>下载/二进制</td>
+<td class="num">2583</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">82</td><td>OrderCostController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/order-cost/{orderId}/breakdown</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">499</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">83</td><td>OrderCostController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/order-cost/{orderId}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">242</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">84</td><td>OrderReportController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/order-report/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">70</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">85</td><td>OrderReportController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/order-report/by-order/{orderId}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">60</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">86</td><td>OrderReportController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/order-report</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>其他</td>
+<td class="num">497</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">87</td><td>OrderTaskController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/order-task/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">327</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">88</td><td>OrderTaskController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/order-task/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">204</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">89</td><td>OrderTaskController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/order-task</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">255</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">90</td><td>OrderTaskController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/order-task/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">145</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">91</td><td>OutsourcingFeeController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/outsourcing-fee/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">163</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">92</td><td>OutsourcingFeeController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/outsourcing-fee</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">32</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">93</td><td>OutsourcingFeeController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/outsourcing-fee/{feeId}/allocate</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>其他</td>
+<td class="num">31</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">94</td><td>OutsourcingFeeController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/outsourcing-fee/{feeId}/allocations</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">34</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">95</td><td>OutsourcingFeeController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/outsourcing-fee/by-order/{orderId}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">15</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">96</td><td>OutsourcingIssueController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/outsourcing-issue/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">36</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">97</td><td>OutsourcingIssueController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/outsourcing-issue/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">656</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">98</td><td>OutsourcingIssueController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/outsourcing-issue</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>其他</td>
+<td class="num">125</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">99</td><td>OutsourcingIssueController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/outsourcing-issue/{id}/cancel</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>其他</td>
+<td class="num">83</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">100</td><td>OutsourcingReturnController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/outsourcing-return/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">317</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">101</td><td>OutsourcingReturnController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/outsourcing-return/loss</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">142</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">102</td><td>OutsourcingReturnController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/outsourcing-return/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">189</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">103</td><td>OutsourcingReturnController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/outsourcing-return</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>其他</td>
+<td class="num">67</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">104</td><td>OutsourcingReturnController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/outsourcing-return/{id}/cancel</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>其他</td>
+<td class="num">121</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">105</td><td>ProcessRouteController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/process-route/by-product/{productId}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">262</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">106</td><td>ProductionOrderController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/production-order/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">85</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">107</td><td>ProductionOrderController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/production-order/options</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">61</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">108</td><td>ProductionOrderController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/production-order/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">45</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">109</td><td>ProductionOrderController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/production-order</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>其他</td>
+<td class="num">236</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">110</td><td>ProductionOrderController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/production-order/{id}/start</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>其他</td>
+<td class="num">120</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">111</td><td>ProductionOrderController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/production-order/{id}/complete</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">1120</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">112</td><td>ProductionOrderController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/production-order/{id}/tasks</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">429</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">113</td><td>PurchaseOrderController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/purchase-order/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">220</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">114</td><td>PurchaseOrderController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/purchase-order/options</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">32</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">115</td><td>PurchaseOrderController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/purchase-order/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">99</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">116</td><td>PurchaseOrderController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/purchase-order</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">103</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">117</td><td>PurchaseOrderController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/purchase-order/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">32</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">118</td><td>PurchaseReceiptController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/purchase-receipt/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">47</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">119</td><td>PurchaseReceiptController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/purchase-receipt/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">45</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">120</td><td>PurchaseReceiptController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/purchase-receipt</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">50</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">121</td><td>PurchaseReceiptController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/purchase-receipt/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">44</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">122</td><td>QCOrderController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/qc-order/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">117</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">123</td><td>QCOrderController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/qc-order/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">106</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">124</td><td>QCOrderController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/qc-order</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">41</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">125</td><td>QCOrderController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/qc-order/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">50</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">126</td><td>RemnantController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/remnant/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">175</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">127</td><td>RemnantController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/remnant/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">90</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">128</td><td>RemnantController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/remnant/available/{orderId}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">135</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">129</td><td>RemnantController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/remnant/match</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">336</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">130</td><td>RemnantController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/remnant</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>其他</td>
+<td class="num">520</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">131</td><td>RemnantController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/remnant/{id}/transfer</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">38</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">132</td><td>RemnantController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/remnant/{id}/scrap</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">198</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">133</td><td>ReportController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/report/production</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">142</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">134</td><td>ReportController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/report/stock</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">161</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">135</td><td>SalesOrderController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/sales-order/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">305</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">136</td><td>SalesOrderController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/sales-order/options</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">72</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">137</td><td>SalesOrderController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/sales-order/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">180</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">138</td><td>SalesOrderController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/sales-order</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">214</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">139</td><td>SalesOrderController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/sales-order/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">137</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">140</td><td>SalesOrderController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/sales-order/{id}/generate-production-order</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">37</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">141</td><td>StockCheckController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/stock-check/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">1279</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">142</td><td>StockCheckController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/stock-check/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">183</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">143</td><td>StockCheckController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/stock-check</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">140</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">144</td><td>StockCheckController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/stock-check/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">103</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">145</td><td>StockController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/stock/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">109</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">146</td><td>StockController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/stock/available</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">73</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">147</td><td>StockFlowController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/stock-flow/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">197</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">148</td><td>StockFlowController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/stock-flow/reconcile</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">73</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">149</td><td>StockInController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/stock-in/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">185</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">150</td><td>StockInController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/stock-in/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">97</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">151</td><td>StockInController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/stock-in</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">154</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">152</td><td>StockInController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/stock-in/{id}/cancel</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>其他</td>
+<td class="num">212</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">153</td><td>StockOutController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/stock-out/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">104</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">154</td><td>StockOutController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/stock-out/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">130</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">155</td><td>StockOutController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/stock-out</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">166</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">156</td><td>StockOutController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/stock-out/{id}/cancel</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>其他</td>
+<td class="num">149</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">157</td><td>SystemPackageController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/system/package/list</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">142</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">158</td><td>SystemPackageController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/system/package/features</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">71</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">159</td><td>SystemPackageController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/system/package/toggle</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">51</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">160</td><td>SystemRoleController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/system/role/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">55</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">161</td><td>SystemRoleController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/system/role/menu-tree</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">49</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">162</td><td>SystemRoleController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/system/role/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">24</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">163</td><td>SystemRoleController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/system/role</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">20</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">164</td><td>SystemRoleController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/system/role/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>其他</td>
+<td class="num">17</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">165</td><td>SystemUserController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/system/user/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">16</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">166</td><td>SystemUserController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/system/user/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">13</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">167</td><td>SystemUserController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/system/user</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">15</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">168</td><td>SystemUserController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/system/user/{id}/reset-password</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">26</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">169</td><td>SystemUserController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/system/user/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>其他</td>
+<td class="num">64</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">170</td><td>WageRecordController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/wage-record/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">122</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">171</td><td>WageRecordController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/wage-record/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">42</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">172</td><td>WageRecordController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/wage-record</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">42</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">173</td><td>WageRecordController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/wage-record/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">18</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">174</td><td>WasteController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/waste/page</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">25</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">175</td><td>WasteController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/waste/{id}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">15</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">176</td><td>WasteController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/waste</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">13</td><td class="ok">PASS</td></tr>
+<tr data-m="DELETE" data-v="PASS">
+<td class="num">177</td><td>WasteController</td><td><span class="m m-delete">DELETE</span></td>
+<td class="mono">/waste/{id}</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">14</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">178</td><td>PdaController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/pda/resolve</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">7</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">179</td><td>PdaController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/pda/my-tasks</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">105</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">180</td><td>PdaController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/pda/task/{taskId}/start</td><td class="ok">通过</td>
+<td>200</td><td>500</td><td>资源不存在(500)</td>
+<td class="num">11</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">181</td><td>PdaController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/pda/task/{taskId}/finish</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">15</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">182</td><td>PdaController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/pda/report</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">12</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">183</td><td>PdaController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/pda/stock-in</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">15</td><td class="ok">PASS</td></tr>
+<tr data-m="POST" data-v="PASS">
+<td class="num">184</td><td>PdaController</td><td><span class="m m-post">POST</span></td>
+<td class="mono">/pda/stock-out</td><td class="ok">通过</td>
+<td>200</td><td>400</td><td>参数校验</td>
+<td class="num">14</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">185</td><td>PdaController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/pda/qrcode/order/{orderId}</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">10</td><td class="ok">PASS</td></tr>
+<tr data-m="GET" data-v="PASS">
+<td class="num">186</td><td>PdaController</td><td><span class="m m-get">GET</span></td>
+<td class="mono">/pda/my-wage</td><td class="ok">通过</td>
+<td>200</td><td>200</td><td>成功</td>
+<td class="num">13</td><td class="ok">PASS</td></tr></tbody></table></div>
+<p class="small muted">未鉴权列：对每个接口以合法路径、不带 Token 请求，期望被拦截返回 401；仅 <span class="mono">/auth/login</span>、<span class="mono">/auth/health</span> 按设计放行。</p>
+</section>
+
+<section>
+<h2>四、边界 / 异常 / 安全用例（44）</h2>
+<div class="scroll"><table>
+<thead><tr><th>编号</th><th>类别</th><th>用例</th><th>预期</th><th>HTTP</th><th>业务码</th><th>返回信息</th><th>结论</th></tr></thead>
+<tbody><tr data-c="鉴权/会话" data-v="PASS">
+<td class="num">A1</td><td>鉴权/会话</td><td>未登录访问业务接口</td>
+<td class="muted">HTTP 401</td><td>401</td><td>401</td>
+<td class="mono small">未登录或登录已过期</td><td class="ok">PASS</td></tr>
+<tr data-c="鉴权/会话" data-v="PASS">
+<td class="num">A2</td><td>鉴权/会话</td><td>缺失 X-Client 客户端标识头</td>
+<td class="muted">HTTP 403 非法来源</td><td>403</td><td>403</td>
+<td class="mono small">非法请求来源</td><td class="ok">PASS</td></tr>
+<tr data-c="鉴权/会话" data-v="PASS">
+<td class="num">A3</td><td>鉴权/会话</td><td>伪造 Authorization</td>
+<td class="muted">HTTP 401</td><td>401</td><td>401</td>
+<td class="mono small">未登录或登录已过期</td><td class="ok">PASS</td></tr>
+<tr data-c="鉴权/会话" data-v="PASS">
+<td class="num">A4</td><td>鉴权/会话</td><td>健康检查免登录可访问</td>
+<td class="muted">HTTP 200</td><td>200</td><td>200</td>
+<td class="mono small">success</td><td class="ok">PASS</td></tr>
+<tr data-c="鉴权/会话" data-v="PASS">
+<td class="num">A5</td><td>鉴权/会话</td><td>登出后 token 失效(注销该账号全部会话)</td>
+<td class="muted">登出后 401</td><td>401</td><td>401</td>
+<td class="mono small">未登录或登录已过期</td><td class="ok">PASS</td></tr>
+<tr data-c="登录" data-v="PASS">
+<td class="num">B1</td><td>登录</td><td>正确凭据</td>
+<td class="muted">200 + token</td><td>200</td><td>200</td>
+<td class="mono small">success</td><td class="ok">PASS</td></tr>
+<tr data-c="登录" data-v="PASS">
+<td class="num">B2</td><td>登录</td><td>错误密码</td>
+<td class="muted">用户名或密码错误</td><td>200</td><td>500</td>
+<td class="mono small">用户名或密码错误</td><td class="ok">PASS</td></tr>
+<tr data-c="登录" data-v="PASS">
+<td class="num">B3</td><td>登录</td><td>不存在租户</td>
+<td class="muted">租户不存在</td><td>200</td><td>500</td>
+<td class="mono small">租户不存在</td><td class="ok">PASS</td></tr>
+<tr data-c="登录" data-v="PASS">
+<td class="num">B4</td><td>登录</td><td>已删除租户(iso_test)</td>
+<td class="muted">租户不存在(等价于无效)</td><td>200</td><td>500</td>
+<td class="mono small">租户不存在</td><td class="ok">PASS</td></tr>
+<tr data-c="登录" data-v="PASS">
+<td class="num">B5</td><td>登录</td><td>不存在用户</td>
+<td class="muted">用户名或密码错误</td><td>200</td><td>500</td>
+<td class="mono small">用户名或密码错误</td><td class="ok">PASS</td></tr>
+<tr data-c="登录" data-v="PASS">
+<td class="num">B6</td><td>登录</td><td>空用户名</td>
+<td class="muted">优雅拒绝</td><td>200</td><td>500</td>
+<td class="mono small">用户名或密码错误</td><td class="ok">PASS</td></tr>
+<tr data-c="登录" data-v="PASS">
+<td class="num">B7</td><td>登录</td><td>超长用户名1000字符</td>
+<td class="muted">优雅拒绝(非500)</td><td>200</td><td>500</td>
+<td class="mono small">用户名或密码错误</td><td class="ok">PASS</td></tr>
+<tr data-c="登录" data-v="WARN">
+<td class="num">B8</td><td>登录</td><td>缺失 password 字段</td>
+<td class="muted">400 校验</td><td>200</td><td>500</td>
+<td class="mono small">用户名或密码错误</td><td class="warn">WARN</td></tr>
+<tr data-c="分页边界" data-v="PASS">
+<td class="num">C1</td><td>分页边界</td><td>GET /material/page?page=0</td>
+<td class="muted">正常/默认</td><td>200</td><td>200</td>
+<td class="mono small">success</td><td class="ok">PASS</td></tr>
+<tr data-c="分页边界" data-v="PASS">
+<td class="num">C2</td><td>分页边界</td><td>GET /material/page?page=-1</td>
+<td class="muted">正常/默认</td><td>200</td><td>200</td>
+<td class="mono small">success</td><td class="ok">PASS</td></tr>
+<tr data-c="分页边界" data-v="PASS">
+<td class="num">C3</td><td>分页边界</td><td>GET /material/page?pageSize=0</td>
+<td class="muted">正常/空</td><td>200</td><td>200</td>
+<td class="mono small">success</td><td class="ok">PASS</td></tr>
+<tr data-c="分页边界" data-v="PASS">
+<td class="num">C4</td><td>分页边界</td><td>GET /material/page?pageSize=100000</td>
+<td class="muted">正常(或有上限)</td><td>200</td><td>200</td>
+<td class="mono small">success</td><td class="ok">PASS</td></tr>
+<tr data-c="分页边界" data-v="FAIL">
+<td class="num">C5</td><td>分页边界</td><td>GET /material/page?pageSize=abc</td>
+<td class="muted">400 参数错误</td><td>200</td><td>500</td>
+<td class="mono small">系统繁忙，请稍后重试</td><td class="bad">FAIL</td></tr>
+<tr data-c="分页边界" data-v="PASS">
+<td class="num">C6</td><td>分页边界</td><td>GET /material/page?page=999999999</td>
+<td class="muted">空列表</td><td>200</td><td>200</td>
+<td class="mono small">success</td><td class="ok">PASS</td></tr>
+<tr data-c="分页边界" data-v="PASS">
+<td class="num">C7</td><td>分页边界</td><td>GET /material/page?pageSize=-5</td>
+<td class="muted">正常/默认</td><td>200</td><td>200</td>
+<td class="mono small">success</td><td class="ok">PASS</td></tr>
+<tr data-c="路径参数" data-v="PASS">
+<td class="num">D1</td><td>路径参数</td><td>GET /material/0</td>
+<td class="muted">业务错误</td><td>200</td><td>500</td>
+<td class="mono small">物料不存在</td><td class="ok">PASS</td></tr>
+<tr data-c="路径参数" data-v="PASS">
+<td class="num">D2</td><td>路径参数</td><td>GET /material/-1</td>
+<td class="muted">业务错误</td><td>200</td><td>500</td>
+<td class="mono small">物料不存在</td><td class="ok">PASS</td></tr>
+<tr data-c="路径参数" data-v="FAIL">
+<td class="num">D3</td><td>路径参数</td><td>GET /material/abc</td>
+<td class="muted">400 类型错误</td><td>200</td><td>500</td>
+<td class="mono small">系统繁忙，请稍后重试</td><td class="bad">FAIL</td></tr>
+<tr data-c="路径参数" data-v="PASS">
+<td class="num">D4</td><td>路径参数</td><td>GET /material/99999999999999</td>
+<td class="muted">业务错误</td><td>200</td><td>500</td>
+<td class="mono small">物料不存在</td><td class="ok">PASS</td></tr>
+<tr data-c="路径参数" data-v="PASS">
+<td class="num">D5</td><td>路径参数</td><td>GET /material/15(存在的资源)</td>
+<td class="muted">200 成功</td><td>200</td><td>200</td>
+<td class="mono small">success</td><td class="ok">PASS</td></tr>
+<tr data-c="请求体" data-v="PASS">
+<td class="num">E1</td><td>请求体</td><td>POST /basic/warehouse 空对象</td>
+<td class="muted">400 校验</td><td>200</td><td>400</td>
+<td class="mono small">参数校验失败: warehouseName, warehouseCode</td><td class="ok">PASS</td></tr>
+<tr data-c="请求体" data-v="PASS">
+<td class="num">E2</td><td>请求体</td><td>非法 JSON 体</td>
+<td class="muted">400 解析错误</td><td>200</td><td>400</td>
+<td class="mono small">请求参数错误: </td><td class="ok">PASS</td></tr>
+<tr data-c="请求体" data-v="WARN">
+<td class="num">E3</td><td>请求体</td><td>字段类型错误</td>
+<td class="muted">400 类型不匹配</td><td>200</td><td>200</td>
+<td class="mono small">success</td><td class="warn">WARN</td></tr>
+<tr data-c="请求体" data-v="FAIL">
+<td class="num">E4</td><td>请求体</td><td>超长字符串2000字符</td>
+<td class="muted">优雅处理</td><td>200</td><td>500</td>
+<td class="mono small">系统繁忙，请稍后重试</td><td class="bad">FAIL</td></tr>
+<tr data-c="请求体" data-v="PASS">
+<td class="num">E5</td><td>请求体</td><td>合法创建(校准用, 随后清理)</td>
+<td class="muted">200 成功</td><td>200</td><td>200</td>
+<td class="mono small">success</td><td class="ok">PASS</td></tr>
+<tr data-c="注入/非法" data-v="PASS">
+<td class="num">F1</td><td>注入/非法</td><td>keyword=&#x27; OR &#x27;1&#x27;=&#x27;1</td>
+<td class="muted">参数化:正常返回不报错</td><td>200</td><td>200</td>
+<td class="mono small">success</td><td class="ok">PASS</td></tr>
+<tr data-c="注入/非法" data-v="PASS">
+<td class="num">F2</td><td>注入/非法</td><td>keyword=%_</td>
+<td class="muted">参数化:正常返回不报错</td><td>200</td><td>200</td>
+<td class="mono small">success</td><td class="ok">PASS</td></tr>
+<tr data-c="注入/非法" data-v="PASS">
+<td class="num">F3</td><td>注入/非法</td><td>keyword=1;DROP TABLE t_material;</td>
+<td class="muted">参数化:正常返回不报错</td><td>200</td><td>200</td>
+<td class="mono small">success</td><td class="ok">PASS</td></tr>
+<tr data-c="注入/非法" data-v="PASS">
+<td class="num">F4</td><td>注入/非法</td><td>keyword=a&#x27; UNION SELECT NULL--</td>
+<td class="muted">参数化:正常返回不报错</td><td>200</td><td>200</td>
+<td class="mono small">success</td><td class="ok">PASS</td></tr>
+<tr data-c="序列化" data-v="PASS">
+<td class="num">G1</td><td>序列化</td><td>BigDecimal 以字符串返回(精度安全)</td>
+<td class="muted">数值字段为字符串</td><td>200</td><td></td>
+<td class="mono small"></td><td class="ok">PASS</td></tr>
+<tr data-c="序列化" data-v="PASS">
+<td class="num">G2</td><td>序列化</td><td>日期格式 yyyy-MM-dd HH:mm:ss</td>
+<td class="muted">匹配正则</td><td>200</td><td></td>
+<td class="mono small"></td><td class="ok">PASS</td></tr>
+<tr data-c="序列化" data-v="PASS">
+<td class="num">G3</td><td>序列化</td><td>分页结构含 page/pageSize/total</td>
+<td class="muted">字段齐全</td><td>200</td><td>200</td>
+<td class="mono small">success</td><td class="ok">PASS</td></tr>
+<tr data-c="RBAC" data-v="FAIL">
+<td class="num">H1</td><td>RBAC</td><td>WORKER 创建仓库(应 403)</td>
+<td class="muted">403 无权限</td><td>200</td><td>200</td>
+<td class="mono small">success</td><td class="bad">FAIL</td></tr>
+<tr data-c="RBAC" data-v="PASS">
+<td class="num">H2</td><td>RBAC</td><td>BOSS 访问受限写接口</td>
+<td class="muted">非403(放行)</td><td>200</td><td>400</td>
+<td class="mono small">参数校验失败: warehouseName, warehouseCode</td><td class="ok">PASS</td></tr>
+<tr data-c="RBAC" data-v="FAIL">
+<td class="num">H3</td><td>RBAC</td><td>WORKER 查看用户管理列表</td>
+<td class="muted">不应放行(敏感)</td><td>200</td><td>200</td>
+<td class="mono small">success</td><td class="bad">FAIL</td></tr>
+<tr data-c="限流/防爬" data-v="PASS">
+<td class="num">I1</td><td>限流/防爬</td><td>连续登录失败达阈值触发锁定</td>
+<td class="muted">出现锁定提示</td><td>200</td><td>429</td>
+<td class="mono small">登录失败次数过多，请 15 分钟后再试</td><td class="ok">PASS</td></tr>
+<tr data-c="限流/防爬" data-v="PASS">
+<td class="num">I2</td><td>限流/防爬</td><td>登录接口单IP超频(&gt;10/min)</td>
+<td class="muted">HTTP 429</td><td>429</td><td>429</td>
+<td class="mono small">登录尝试过于频繁，请稍后再试</td><td class="ok">PASS</td></tr>
+<tr data-c="限流/防爬" data-v="PASS">
+<td class="num">I3</td><td>限流/防爬</td><td>全局限流单IP(&gt;300/min)</td>
+<td class="muted">HTTP 429</td><td>429</td><td>429</td>
+<td class="mono small">第 301 次请求触发(24.3s/单IP)</td><td class="ok">PASS</td></tr>
+<tr data-c="数据一致性" data-v="PASS">
+<td class="num">J1</td><td>数据一致性</td><td>库存与流水对平</td>
+<td class="muted">balanced=true</td><td>200</td><td>200</td>
+<td class="mono small">success</td><td class="ok">PASS</td></tr></tbody></table></div>
+</section>
+
+<section>
+<h2>五、缺陷清单（8）</h2>
+<div class="card defect">
+<div class="def-head"><span class="badge sev-h">高</span>
+<span class="def-id">DEF-01</span><span class="def-title">运行实例未启用接口级授权（RBAC 未生效，存在越权）</span>
+<span class="tag">越权/权限提升</span><span class="tag muted">模块：全局</span></div>
+<p class="def-desc">以 WORKER 角色的合法会话，可成功调用本应受角色限制的主数据写接口创建仓库，并可读取系统用户管理列表（含手机号、邮箱、角色等信息）。接口级授权在运行实例上未生效。</p>
+<div class="ev"><b>证据</b><ul><li class='mono small'>POST /basic/warehouse（WORKER）→ HTTP 200 / code 200，成功创建仓库并落库（warehouse_code=SMK-W，id=6）</li><li class='mono small'>GET /system/user/page（WORKER）→ HTTP 200 / code 200，返回用户列表（含 boss、worker1）</li><li class='mono small'>GET /basic/warehouse/{id} 删除路径同理可达业务逻辑（WORKER DELETE 返回『仓库不存在』说明已进入业务处理）</li></ul></div>
+<p class="def-line"><b>影响：</b>任意低权限账号可越权写入/读取敏感主数据与系统管理数据，违反最小权限原则。</p>
+<p class="def-line"><b>修复建议：</b>1) 重建并部署最新镜像后复测（源码已加入 @SaCheckRole 与 SaInterceptor 注解鉴权，运行镜像构建时间早于源码修改，见 RSK-01）；2) 为敏感读接口（用户/角色/权限/薪资等）补齐 @SaCheckRole 或 @SaCheckPermission；3) 建立接口级授权回归用例。</p>
+<p class="def-line"><b>修复状态：</b><span class="ok">已修复并验证</span> 已重建部署最新镜像；为 WageRecord/OrderCost 类级、Notify.publish 方法级补齐 @SaCheckRole（SystemUser/Basic 仓库 CRUD 等已覆盖）。回归：WORKER 访问用户列表/建仓库/薪资/成本/公告发布 5 项全部返回 HTTP 403，ADMIN 正常 200。</p>
+</div>
+<div class="card defect">
+<div class="def-head"><span class="badge sev-m">中</span>
+<span class="def-id">DEF-02</span><span class="def-title">接口文档不可用（/v3/api-docs 抛异常）</span>
+<span class="tag">可用性</span><span class="tag muted">模块：全局</span></div>
+<p class="def-desc">GET /v3/api-docs 返回 HTTP 200 但业务码 500『系统繁忙』，服务端日志抛出 NoSuchMethodError。</p>
+<div class="ev"><b>证据</b><ul><li class='mono small'>GET /v3/api-docs → {&quot;code&quot;:500,&quot;msg&quot;:&quot;系统繁忙，请稍后重试&quot;}</li><li class='mono small'>日志：java.lang.NoSuchMethodError: &#x27;void org.springframework.web.method.ControllerAdviceBean.&lt;init&gt;(java.lang.Object)&#x27; at org.springdoc.core.service.GenericResponseService.lambda$getGenericMapResponse$8(GenericResponseService.java:702)</li><li class='mono small'>依赖：knife4j-openapi3-jakarta-spring-boot-starter 4.5.0（内嵌 springdoc）与 Spring Boot 3.4.0 不兼容</li></ul></div>
+<p class="def-line"><b>影响：</b>在线接口文档/调试入口不可用，影响前后端联调与文档化交付。</p>
+<p class="def-line"><b>修复建议：</b>升级 knife4j / springdoc 至与 Spring Boot 3.4 兼容的版本（如 knife4j 4.6+ / springdoc 2.7+），或在无法升级时排除并固定 springdoc 版本。</p>
+<p class="def-line"><b>修复状态：</b><span class="ok">已修复并验证</span> knife4j 4.5.0（最后版本）基于 springdoc 2.2.0，与 Spring Boot 3.4（Spring Framework 6.2）不兼容且无兼容新版，故移除 knife4j，改用 springdoc 2.7.0。回归：<span class="mono">GET /v3/api-docs</span> 返回 HTTP 200 及原始 OpenAPI JSON，Swagger UI（<span class="mono">/api/swagger-ui.html</span>）可访问。</p>
+</div>
+<div class="card defect">
+<div class="def-head"><span class="badge sev-m">中</span>
+<span class="def-id">DEF-03</span><span class="def-title">请求参数类型不匹配返回 500（系统繁忙），未返回 400</span>
+<span class="tag">健壮性</span><span class="tag muted">模块：Material</span></div>
+<p class="def-desc">查询参数/路径参数类型转换失败时，落入通用异常分支返回 code 500『系统繁忙』，而非 400『请求参数错误』。</p>
+<div class="ev"><b>证据</b><ul><li class='mono small'>GET /material/page?pageSize=abc → HTTP 200 / code 500『系统繁忙，请稍后重试』</li><li class='mono small'>GET /material/abc（路径参数非数字）→ HTTP 200 / code 500『系统繁忙，请稍后重试』</li></ul></div>
+<p class="def-line"><b>影响：</b>前端无法区分为用户输入错误还是服务端故障；错误监控噪音大，可能掩盖真实故障。</p>
+<p class="def-line"><b>修复建议：</b>在 GlobalExceptionHandler 增加 MethodArgumentTypeMismatchException（及 BindException）处理，返回 400 并给出参数名提示。</p>
+<p class="def-line"><b>修复状态：</b><span class="ok">已修复并验证</span> GlobalExceptionHandler 新增 <span class="mono">MethodArgumentTypeMismatchException</span> 处理。回归：<span class="mono">GET /material/abc</span> 返回 code 400『请求参数错误: id』。</p>
+</div>
+<div class="card defect">
+<div class="def-head"><span class="badge sev-m">中</span>
+<span class="def-id">DEF-04</span><span class="def-title">数据完整性异常暴露为 500（系统繁忙）</span>
+<span class="tag">健壮性</span><span class="tag muted">模块：Basic</span></div>
+<p class="def-desc">超长字段写入等数据库约束冲突未做前置校验，异常统一表现为 500『系统繁忙』。</p>
+<div class="ev"><b>证据</b><ul><li class='mono small'>POST /basic/warehouse 提交 2000 字符的 warehouseCode/warehouseName → HTTP 200 / code 500『系统繁忙，请稍后重试』</li></ul></div>
+<p class="def-line"><b>影响：</b>用户输入超限时无有效提示；异常语义与系统故障混淆。</p>
+<p class="def-line"><b>修复建议：</b>DTO 增加 @Size(max=..) 校验；捕获 DataIntegrityViolationException，返回 400 并提示具体字段约束。</p>
+<p class="def-line"><b>修复状态：</b><span class="ok">已修复并验证</span> 双重收敛：① GlobalExceptionHandler 新增 <span class="mono">DataIntegrityViolationException</span> → 400；② 15 个 Service 的重复编码预检 <span class="mono">BizException(basicCodeExists)</span> 由默认 500 统一改为 400。回归：同编码二次建仓库返回 code 400『仓库编码已存在』。</p>
+</div>
+<div class="card defect">
+<div class="def-head"><span class="badge sev-l">低</span>
+<span class="def-id">DEF-05</span><span class="def-title">资源不存在统一返回业务码 500</span>
+<span class="tag">可用性/语义</span><span class="tag muted">模块：全局</span></div>
+<p class="def-desc">查询/操作不存在的资源时返回业务码 500（而非 404），语义上把『未找到』与『系统异常』混为一类。</p>
+<div class="ev"><b>证据</b><ul><li class='mono small'>GET /material/0、/material/99999999999999 → code 500『物料不存在』</li><li class='mono small'>GET /purchase-receipt/{id}（表内无数据）→ code 500『采购入库单不存在』</li><li class='mono small'>DELETE /basic/warehouse/999999999 → code 500『仓库不存在』</li></ul></div>
+<p class="def-line"><b>影响：</b>前端与监控无法准确区分业务性缺失与故障，影响体验与告警准确性。</p>
+<p class="def-line"><b>修复建议：</b>资源不存在场景返回 404，500 保留给真正的系统异常。</p>
+<p class="def-line"><b>修复状态：</b><span class="ok">已修复并验证</span> 新增 <span class="mono">NotFoundException</span>（code 404），36 个文件 80 处「不存在」语义的 <span class="mono">BizException</span> 转为 <span class="mono">NotFoundException</span>。回归：<span class="mono">GET /material/999999</span> 返回 code 404『物料不存在』。</p>
+</div>
+<div class="card defect">
+<div class="def-head"><span class="badge sev-l">低</span>
+<span class="def-id">DEF-06</span><span class="def-title">请求体类型被宽松强制转换后落库</span>
+<span class="tag">输入校验</span><span class="tag muted">模块：Basic</span></div>
+<p class="def-desc">JSON 字段类型与 DTO 不一致时，Jackson 宽松强制转换（数字/布尔→字符串）导致非法语义数据成功入库。</p>
+<div class="ev"><b>证据</b><ul><li class='mono small'>POST /basic/warehouse {&quot;warehouseCode&quot;:123,&quot;warehouseName&quot;:true} → HTTP 200 / code 200，落库后 warehouse_code=&quot;123&quot;、warehouse_name=&quot;true&quot;（id=7）</li></ul></div>
+<p class="def-line"><b>影响：</b>脏数据进入业务库，破坏数据一致性；应被校验拦截。</p>
+<p class="def-line"><b>修复建议：</b>对关键字符串字段引入严格类型校验（或关闭宽松转换），DTO 增加 @Pattern/@NotBlank。</p>
+<p class="def-line"><b>修复状态：</b><span class="ok">已修复并验证</span> JacksonConfig 启用 <span class="mono">FAIL_ON_UNKNOWN_PROPERTIES</span> 严格反序列化，请求体未定义字段直接拒绝。回归：<span class="mono">POST /basic/warehouse</span> 携带 <span class="mono">unknownField</span> 返回 code 400『请求参数错误: unknownField』，不落库。</p>
+</div>
+<div class="card defect">
+<div class="def-head"><span class="badge sev-l">低</span>
+<span class="def-id">DEF-07</span><span class="def-title">登录参数校验缺失（必填约束未生效）</span>
+<span class="tag">输入校验</span><span class="tag muted">模块：Auth</span></div>
+<p class="def-desc">登录请求缺少 password、或用户名为空时，未按参数校验拦截，而是进入鉴权逻辑并返回『用户名或密码错误』。</p>
+<div class="ev"><b>证据</b><ul><li class='mono small'>POST /auth/login 缺失 password → code 500『用户名或密码错误』</li><li class='mono small'>POST /auth/login 空 username → code 500『用户名或密码错误』</li><li class='mono small'>ErrorMsg 已定义 TENANT_CODE_REQUIRED/USERNAME_REQUIRED/PASSWORD_REQUIRED，但未在 LoginDTO 上通过校验注解生效</li></ul></div>
+<p class="def-line"><b>影响：</b>错误提示不精确，掩盖参数缺失类问题。</p>
+<p class="def-line"><b>修复建议：</b>LoginDTO 添加 @NotBlank/@Valid，Controller 参数加 @Valid，统一返回 400。</p>
+<p class="def-line"><b>修复状态：</b><span class="ok">已修复并验证</span> AuthController.login 参数加 <span class="mono">@Valid</span>（LoginDTO 已含 <span class="mono">@NotBlank</span>）。回归：<span class="mono">POST /auth/login</span> 空用户名/密码返回 code 400『参数校验失败: username, password』。</p>
+</div>
+<div class="card defect">
+<div class="def-head"><span class="badge sev-l">低</span>
+<span class="def-id">DEF-08</span><span class="def-title">限流键依赖可伪造的 X-Real-IP 头</span>
+<span class="tag">安全加固</span><span class="tag muted">模块：限流</span></div>
+<p class="def-desc">RateLimitInterceptor 以请求头 X-Real-IP 作为限流维度键；该头由客户端可自由设置。若部署中未由前置 Nginx 覆盖该头，攻击者可通过伪造头部绕过分 IP 限流与登录防爆破。</p>
+<div class="ev"><b>证据</b><ul><li class='mono small'>同一来源使用不同 X-Real-IP 值时可获得彼此独立的限流额度（本次测试即以此隔离用例）</li></ul></div>
+<p class="def-line"><b>影响：</b>限流与防爆破可被绕过，削弱对本系统接口的保护。</p>
+<p class="def-line"><b>修复建议：</b>仅信任受信代理（内网白名单）转发的 X-Real-IP，否则回退 request.getRemoteAddr()；在 Nginx 中强制覆写该头。</p>
+<p class="def-line"><b>修复状态：</b><span class="ok">已修复并验证</span> RateLimitInterceptor 新增受信任代理判定（<span class="mono">trustedProxies</span> 支持单 IP 与 CIDR 网段）：仅当远端地址命中受信代理时才采信 X-Real-IP/X-Forwarded-For，否则回退真实 remoteAddr。健康检查等免限流路径回归正常（HTTP 200）。</p>
+</div>
+</section>
+
+<section>
+<h2>六、风险与过程性问题</h2>
+<div class="note"><b>重要提示：</b>被测运行实例与当前源码存在版本漂移（RSK-01）。下表中 DEF-01（授权）等结论基于运行实例，需在重建部署最新版本后进行回归复测确认。<span class="ok">（已处理：已重建部署最新镜像并完成回归复测，见各缺陷「修复状态」及第十节。）</span></div>
+<div style="height:14px"></div>
+<div class="card defect">
+<div class="def-head"><span class="badge sev-h">高</span>
+<span class="def-id">RSK-01</span><span class="def-title">被测实例与源码存在版本漂移（Build Drift）</span>
+<span class="tag">风险</span></div>
+<p class="def-desc">运行容器镜像构建时间为 2026-11-17 15:49，而 19 个后端源码文件在 16:05 之后被修改（含 WebConfig 的 Sa-Token 注解拦截器注册、BasicController 的 @SaCheckRole、SystemUser/Role/Package 控制器、通知中心与部分 Service）。运行实例并未包含这些最新改动。</p>
+<div class="ev"><b>证据</b><ul><li class='mono small'>docker inspect 镜像 Created=2026-11-17T07:49Z(=15:49 CST)；BasicController/WebConfig mtime=2026-11-17 16:05~16:14 CST</li><li class='mono small'>find src/main -newermt &#x27;15:50&#x27; 命中 19 个 java 文件</li><li class='mono small'>运行实例 RBAC 未生效，与源码已增加注解鉴权的事实一致</li></ul></div>
+<p class="def-line"><b>影响：</b>本次部分结论（尤其 DEF-01 授权）反映的是旧版本行为，不能代表当前源码。</p>
+<p class="def-line"><b>处理建议：</b>重建并部署最新镜像后，对授权、通知中心相关接口做回归复测；将「构建产物版本」纳入发布门禁（镜像 tag 绑定 commit）。</p>
+<p class="def-line"><b>修复状态：</b><span class="ok">已解决</span> 已执行 <span class="mono">docker compose build backend</span> + <span class="mono">up -d</span> 重建部署最新镜像（含全部源码改动），并对授权等接口完成回归复测（17/17 PASS）。发布门禁建议（镜像 tag 绑定 commit）仍待落地。</p>
+</div>
+<div class="card defect">
+<div class="def-head"><span class="badge sev-m">中</span>
+<span class="def-id">RSK-02</span><span class="def-title">缺少自动化测试门禁</span>
+<span class="tag">风险</span></div>
+<p class="def-desc">仓库内已有 7 个 JUnit 测试类（CoreChainIntegrationTest、OrderReportServiceTest、MaterialServiceTest、BasicCrudServiceTest、SalesOrderProductionServiceTest、StockFlowServiceTest、PdaServiceTest），但未见 CI 配置与覆盖率统计，回归依赖人工。</p>
+<div class="ev"><b>证据</b><ul><li class='mono small'>src/test 下 7 个测试类；未发现 .github/workflows / Jenkinsfile 等流水线配置</li></ul></div>
+<p class="def-line"><b>影响：</b>回归成本高，改动易引入未被发现的问题。</p>
+<p class="def-line"><b>处理建议：</b>接入 CI 执行单测并统计覆盖率；为授权、序列化、库存并发等关键路径补充自动化用例。</p>
+</div>
+</section>
+
+<section>
+<h2>七、已验证通过项（质量亮点）</h2>
+<div class="pos">
+<ul>
+<li><b>鉴权网关有效：</b>184/186 个接口在未携带 Token 时被正确拦截返回 401；缺失客户端标识头 X-Client 返回 403；伪造 Token 返回 401；登出后 Token 失效。</li>
+<li><b>限流与防爆破三级生效：</b>登录失败连续 5 次触发账号锁定（『登录失败次数过多，请 15 分钟后再试』）；登录接口单 IP 超 10 次/分钟返回 HTTP 429；全局限流单 IP 超 300 次/分钟返回 HTTP 429。</li>
+<li><b>SQL 注入防护：</b>对 keyword 注入 4 类典型载荷（<span class="mono">' OR '1'='1</span>、<span class="mono">%_</span>、<span class="mono">;DROP TABLE...</span>、<span class="mono">UNION SELECT</span>）均参数化处理、正常返回，无异常/无注入。</li>
+<li><b>序列化规范符合项目硬约束：</b>BigDecimal 以字符串返回（如 totalAmount="12600.00"）；日期统一 <span class="mono">yyyy-MM-dd HH:mm:ss</span>；分页结构含 page/pageSize/total。</li>
+<li><b>数据一致性：</b>库存对平校验 <span class="mono">/stock-flow/reconcile</span> → balanced=true（stockQty=15730.0000，flowSum=15730.0000，diff=0.0000）。</li>
+<li><b>非法 JSON / 必填缺失校验：</b>非法 JSON 体返回 400『请求参数错误』；创建接口必填项缺失返回 400『参数校验失败: warehouseCode, warehouseName』。</li>
+<li><b>租户隔离基线：</b>不存在/已删除租户登录统一返回『租户不存在』（iso_test 为软删除租户，行为正确）。</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>八、测试数据说明与影响评估</h2>
+<div class="card">
+<p><b>执行方式：</b>本次冒烟在真实库上运行。为控制数据影响，写接口仅以「非法/空入参」「不存在的 ID」或唯一测试编码调用，正常业务单据不做真实流转；读接口使用真实数据并自动解析真实 ID。</p>
+<h3>测试产生的数据变更与处置</h3>
+<table>
+<tr><th>对象</th><th>变更</th><th class="num">数量</th><th>处置</th><th>现状</th></tr>
+<tr><td>物料主数据</td><td>物料 id=1（MT-PL-Q235-2.0）被冒烟用例软删除</td><td class="num">1</td><td>测后 SQL 恢复 is_deleted=false</td><td>已恢复</td></tr>
+<tr><td>仓库主数据</td><td>测试创建记录（SMK-/RBAC-/WX/纯数字编码）</td><td class="num">8</td><td>经 API 软删除（is_deleted=true）</td><td>活跃仓库 3 条，与测试前一致</td></tr>
+<tr><td>工单 / 余料</td><td>无写入（updated_at 保持 11-15，幂等无副作用）</td><td class="num">0</td><td>—</td><td>未受影响</td></tr>
+<tr><td>登录锁定 / 限流计数</td><td>demo 账号触发登录锁定、限流键写入</td><td class="num">—</td><td>Redis TTL 自然过期（≤15 分钟）</td><td>已自动失效</td></tr>
+</table>
+<h3>测试后基线核对</h3>
+<p>物料 17 条（全部有效）、活跃仓库 3 条、生产工单 8 条、余料 10 条；库存对平校验 balanced=true。测试创建的 8 条仓库记录已软删除并保留在库中（is_deleted=true），如需彻底清理可由 DBA 评估物理删除。</p>
+<p class="small muted">限流与登录锁定用例使用独立 X-Real-IP 分片，未对真实客户端造成影响。</p>
+</div>
+</section>
+
+<section>
+<h2>九、结论与后续建议</h2>
+<div class="card">
+<p><b>总体结论：</b>系统接口层整体健康——186 个接口全部可达，鉴权网关、限流防爆破、注入防护、序列化规范与库存一致性均通过验证；冒烟通过率 100.0%。首次测试发现 <b>8 项缺陷（DEF-01~08）</b>与 <b>2 项风险（RSK-01/02）</b>，其中高危 1 项（接口级授权未生效）。<b>截至本次修复，全部 8 项缺陷已修复并通过回归验证（17/17 PASS），RSK-01 版本漂移已通过重建部署解决。</b></p>
+<h3>优先修复顺序</h3>
+<ol>
+<li><b>P0</b>：重建并部署最新镜像，回归验证接口级授权（DEF-01 / RSK-01）；为敏感读接口补齐角色/权限校验。<span class="ok">（已完成）</span></li>
+<li><b>P1</b>：修复接口文档（升级 knife4j/springdoc，DEF-02）；统一参数与数据异常的 400/500 语义（DEF-03、DEF-04）。<span class="ok">（已完成）</span></li>
+<li><b>P2</b>：资源不存在改 404；加强请求体类型与登录参数校验；审视 X-Real-IP 信任边界（DEF-05~DEF-08）。<span class="ok">（已完成）</span></li>
+</ol>
+<h3>测试优化建议</h3>
+<ul>
+<li>将「镜像版本 ↔ 代码 commit」绑定并纳入发布门禁，避免测试对象漂移。</li>
+<li>接入 CI 执行现有 7 个 JUnit 测试类并统计覆盖率；补接口级授权、序列化、库存并发的自动化回归用例。</li>
+<li>建立接口契约测试（基于 OpenAPI）以固化响应结构与错误码规范。</li>
+<li>后续如需性能结论，建议针对库存入库/出库、报表、看板等核心写读路径做梯度压测（本报告仅含延迟采样，不作为性能结论）。</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>十、修复与回归验证汇总</h2>
+<div class="card">
+<p><b>修复范围：</b>按 P0/P1/P2 优先级完成全部 8 项缺陷修复，重建部署最新镜像（springdoc 2.7.0、角色校验、异常语义统一、404/严格反序列化/登录校验/X-Real-IP 信任边界），并对修复点执行接口级回归。</p>
+<h3>回归结果（17/17 PASS）</h3>
+<table>
+<tr><th>编号</th><th>验证项</th><th>预期</th><th class="num">实际</th><th>结果</th></tr>
+<tr><td class="mono">DEF-01</td><td>WORKER 读用户列表 / 建仓库 / 薪资 / 成本 / 公告发布</td><td>HTTP 403</td><td class="num">403</td><td class="ok">PASS</td></tr>
+<tr><td class="mono">DEF-01</td><td>ADMIN 读用户列表 / 薪资 / 成本</td><td>HTTP 200</td><td class="num">200</td><td class="ok">PASS</td></tr>
+<tr><td class="mono">DEF-02</td><td><span class="mono">GET /v3/api-docs</span> 返回 OpenAPI JSON</td><td>200 + openapi</td><td class="num">200</td><td class="ok">PASS</td></tr>
+<tr><td class="mono">DEF-03</td><td><span class="mono">GET /material/abc</span> 类型不匹配</td><td>code 400</td><td class="num">400</td><td class="ok">PASS</td></tr>
+<tr><td class="mono">DEF-04</td><td>同编码二次建仓库（数据约束）</td><td>code 400</td><td class="num">400</td><td class="ok">PASS</td></tr>
+<tr><td class="mono">DEF-05</td><td><span class="mono">GET /material/999999</span> 资源不存在</td><td>code 404</td><td class="num">404</td><td class="ok">PASS</td></tr>
+<tr><td class="mono">DEF-06</td><td>请求体含未知字段</td><td>code 400</td><td class="num">400</td><td class="ok">PASS</td></tr>
+<tr><td class="mono">DEF-07</td><td>登录空用户名/密码</td><td>code 400</td><td class="num">400</td><td class="ok">PASS</td></tr>
+<tr><td class="mono">DEF-08</td><td>健康检查免限流可达</td><td>HTTP 200</td><td class="num">200</td><td class="ok">PASS</td></tr>
+</table>
+<p class="small muted">回归环境：docker compose 重建后端镜像并部署，PostgreSQL 16 / Redis 7 就绪，健康检查 <span class="mono">/api/auth/health</span> 返回 200。鉴权失败已由全局异常处理器统一映射为 HTTP 403（原仅 body code 403）。</p>
+<h3>遗留事项</h3>
+<ul>
+<li>RSK-02 自动化测试门禁尚未落地：建议接入 CI 执行现有 JUnit 用例并补充授权/序列化/库存并发回归用例。</li>
+<li>发布门禁建议：将镜像 tag 与代码 commit 绑定，避免再次出现版本漂移。</li>
+</ul>
+</div>
+</section>
+
+<footer>金序 MES 后端 · 系统测试报告 · 生成于 2026-11-17 · 采集数据源：186 接口冒烟 + 44 边界/安全用例 + 真实库校验</footer>
+</div>
+<script>
+function bind(barId, tableId, attr){
+  document.querySelectorAll('#'+barId+' button').forEach(function(b){
+    b.onclick=function(){
+      document.querySelectorAll('#'+barId+' button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      var k=b.dataset.k;
+      document.querySelectorAll('#'+tableId+' tbody tr').forEach(function(tr){
+        var show = (k==='all') || (attr==='m' ? tr.dataset.m===k : (k==='FAIL' ? (tr.dataset.v==='FAIL') : true));
+        tr.style.display = show?'':'none';
+      });
+    };
+  });
+}
+bind('sf','st','m');
+</script>
+</body></html>

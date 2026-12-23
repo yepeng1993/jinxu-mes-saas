@@ -1,0 +1,13 @@
+# ============================================================================
+# 开发环境（dev）覆盖配置：激活方式 SPRING_PROFILES_ACTIVE=dev
+# ============================================================================
+
+# ============ MyBatis Plus：打印 SQL ============
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# ============ 日志：业务包 debug ============
+logging:
+  level:
+    com.jinxu.mes: debug

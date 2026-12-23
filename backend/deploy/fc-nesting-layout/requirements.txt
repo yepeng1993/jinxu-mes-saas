@@ -1,0 +1,5 @@
+# 以「自定义容器」方式部署到阿里云 FC 时需要（gunicorn 托管 WSGI handler）。
+# 排样属计算型接口，多 worker 时任务状态须存 Redis（配置 REDIS_HOST），否则轮询会串 worker 失败。
+gunicorn==21.2.0
+shapely==2.0.6
+redis==5.0.1

@@ -1,0 +1,5 @@
+# 仅当以「自定义容器」方式部署到阿里云 FC 时需要（gunicorn 托管 WSGI handler）。
+# 以「Python 原生运行时 + HTTP 触发器」部署时无需 gunicorn；
+# 多 worker / 多副本共享任务状态时需要 redis 客户端。
+gunicorn==21.2.0
+redis==5.0.1

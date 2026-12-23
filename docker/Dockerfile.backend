@@ -1,0 +1,18 @@
+# ---------- 后端 Dockerfile ----------
+# 多阶段构建：在 builder 阶段 mvn package，运行阶段只拷 jar
+FROM maven:3.9-eclipse-temurin-17 AS builder
+WORKDIR /app
+# 使用阿里云 Maven 镜像加速依赖下载（放到 Maven 默认位置，mvn 自动读取）
+COPY settings.xml /root/.m2/settings.xml
+COPY pom.xml .
+RUN mvn dependency:go-offline -B || true   # 先拉依赖
+COPY src ./src
+RUN mvn clean package -DskipTests -B
+
+# 运行阶段
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+# 注意：pom.xml 里 finalName=${project.artifactId}，产物名无版本号，必须写全名 jinxu-mes.jar
+COPY --from=builder /app/target/jinxu-mes.jar ./jinxu-mes.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "jinxu-mes.jar"]
