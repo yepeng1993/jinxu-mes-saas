@@ -2,6 +2,46 @@
 
 面向**五金、摩配、冲压**行业的制造执行系统（MES），覆盖销售接单 → 生产排产 → 车间报工 → 库存流转 → 采购委外 → 质量管控 → 模具管理 → 成本核算与计件工资的全业务链路。基于 Spring Boot 3 + Vue 3 + PostgreSQL 的多租户 SaaS 架构。
 
+## 界面预览
+
+### 登录与经营看板
+
+| 登录界面 | 经营看板 |
+|---|---|
+| ![登录界面](docs/screenshots/01-登录界面.jpg) | ![经营看板](docs/screenshots/02-主界面看板.jpg) |
+
+### 销售与生产
+
+| 销售订单 | 生产工单 |
+|---|---|
+| ![销售订单](docs/screenshots/05-销售订单.jpg) | ![生产工单](docs/screenshots/06-生产工单.jpg) |
+| 车间报工 | BOM 管理 |
+| ![车间报工](docs/screenshots/07-车间报工.jpg) | ![BOM管理](docs/screenshots/04-BOM管理.jpg) |
+
+### 库存与采购
+
+| 实时库存 | 库存流水 |
+|---|---|
+| ![实时库存](docs/screenshots/08-实时库存.jpg) | ![库存流水](docs/screenshots/10-库存流水.jpg) |
+| 入库管理 | 委外发料 |
+| ![入库管理](docs/screenshots/09-入库管理.jpg) | ![委外发料](docs/screenshots/12-委外发料.jpg) |
+
+### 质量、模具与成本
+
+| 质检管理 | 模具管理 |
+|---|---|
+| ![质检管理](docs/screenshots/13-质检管理.jpg) | ![模具管理](docs/screenshots/15-模具管理.jpg) |
+| 订单成本 | 计件工资 |
+| ![订单成本](docs/screenshots/17-订单成本.jpg) | ![计件工资](docs/screenshots/18-计件工资.jpg) |
+
+### 能力插件与报表
+
+| 套料排版 | 生产报表 |
+|---|---|
+| ![套料排版](docs/screenshots/20-套料排版.jpg) | ![生产报表](docs/screenshots/21-生产报表.jpg) |
+
+> 更多界面（物料管理、不良记录、修模管理、采购订单、能力插件等）见 [docs/screenshots](docs/screenshots/)。
+
 ## 功能模块
 
 | 模块 | 说明 |
